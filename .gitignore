@@ -1,0 +1,11 @@
+﻿**/bin/
+**/obj/
+artifacts/
+app/
+data/
+reports/
+logs/
+.vs/
+.dev-env.local.json
+.dev-env.ps1
+*.lnk

@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EnvManager.Cli/EnvManager.Cli.csproj" />
+    <Project Path="src/EnvManager.Core/EnvManager.Core.csproj" />
+    <Project Path="src/EnvManager.Desktop/EnvManager.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EnvManager.Tests/EnvManager.Tests.csproj" />
+  </Folder>
+</Solution>

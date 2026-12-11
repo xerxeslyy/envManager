@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><ApplicationIcon>../EnvManager.Desktop/Assets/YueYangEnv.ico</ApplicationIcon><OutputType>Exe</OutputType><AssemblyName>envctl</AssemblyName><AssemblyTitle>YueYangEnv CLI</AssemblyTitle></PropertyGroup><ItemGroup><ProjectReference Include="../EnvManager.Core/EnvManager.Core.csproj" /></ItemGroup></Project>
