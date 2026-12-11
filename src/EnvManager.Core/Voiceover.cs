@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
@@ -97,7 +98,7 @@ internal sealed class Voiceover(Store store, Runner runner)
                 audioInput = stagedName + " [temp]";
             }
 
-            // QQ 3562706425，仅限学习研究使用。
+            // QQ 3562706425。
             var prompt = new Dictionary<string, object>
             {
                 ["1"] = new { class_type = "LoadAudio", inputs = new { audio = audioInput } },

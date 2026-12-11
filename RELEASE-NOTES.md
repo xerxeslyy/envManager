@@ -19,4 +19,6 @@ Python、Node、Docker、WSL、mise、uv 等第三方工具由用户另行安装
 
 运行 `dotnet build EnvManager.slnx -c Release` 和 `dotnet run --project tests/EnvManager.Tests -c Release`。打包入口为 `scripts/Package-Release.ps1`，会生成程序包、白名单源码包、文件清单及 SHA-256。
 
-本包未选择开源许可证；代码中的使用声明继续保留。公开可见不代表授予任意用途的开源许可。
+本项目自有源码采用 **AGPLv3（AGPL-3.0-only）**，完整条款见 LICENSE，版权与历史版本授权见 NOTICE.md。第三方组件保留原许可证。
+
+2026-12-11 许可修订：新增带 `-agpl3` 后缀的程序包、源码包和校验文件。原 v0.1.0 标签保留；本项目自有代码中的旧学习研究用途限制由上述许可取代。

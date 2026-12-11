@@ -37,7 +37,7 @@ var r=new Resource{Id=Resource.Key(env),Kind="tool",Name="fixture",Path=env,Exec
 var preview=await engine.Execute(new(){Action="bind",Project=project,Id=r.Id});Check(preview.Ok&&!File.Exists(Path.Combine(project,".dev-env.local.json")),"绑定预览不写项目文件");
 var agentsFile=Path.Combine(project,"AGENTS.md");var existingInstructions="# 项目自定义约定\n保留这段说明。\n<!-- envmanager -->\n已存在的环境说明。\n";File.WriteAllText(agentsFile,existingInstructions);
 var bind=await engine.Execute(new(){Action="bind",Project=project,Id=r.Id,Apply=true});Check(bind.Ok&&File.Exists(Path.Combine(project,".dev-env.local.json")),"中文路径项目绑定与本地配置");
-const string watermark = "QQ 3562706425，仅限学习研究使用。";
+const string watermark = "QQ 3562706425。";
 var boundInstructions=File.ReadAllText(agentsFile);Check(boundInstructions.StartsWith(existingInstructions)&&boundInstructions.Contains(Path.Combine(engine.Store.Paths.Home,"skills","code-watermark","SKILL.md"))&&boundInstructions.Contains("原文："+watermark+"\n"),"已带环境规则的项目绑定时补充水印原文并保留自定义说明");
 const string oldWatermark = "旧版水印。";
 var customFooter = "\n已有完整水印不重复添加。原文：" + oldWatermark + "\n";

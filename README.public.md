@@ -38,4 +38,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Package-Release.ps1
 
 ## 许可
 
-尚未授予通用开源许可；保留源码中的使用声明。依赖库遵循各自许可证。参见 [第三方说明](THIRD-PARTY-NOTICES.md)。
+本项目自有源码采用 **GNU Affero General Public License v3.0 only（AGPL-3.0-only）**。完整条款见 [LICENSE](LICENSE)，版权与历史版本许可说明见 [NOTICE.md](NOTICE.md)。本软件不提供任何担保。依赖库遵循各自许可证，参见 [第三方说明](THIRD-PARTY-NOTICES.md)。

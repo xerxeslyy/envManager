@@ -2,6 +2,7 @@
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
 $version=([xml](Get-Content (Join-Path $repo 'Directory.Build.props') -Raw -Encoding UTF8)).Project.PropertyGroup.Version
+$packageVersion=$version+'-agpl3'
 if(!$OutputDirectory){$OutputDirectory=Join-Path $repo ('artifacts\github-v'+$version+'-'+(Get-Date -Format 'yyyyMMdd-HHmmss'))}
 $OutputDirectory=[IO.Path]::GetFullPath($OutputDirectory)
 if(Test-Path -LiteralPath $OutputDirectory){throw '输出目录已存在，请指定新目录以保留已有发布物。'}
@@ -24,8 +25,8 @@ Copy-Item (Join-Path $repo 'README.public.md') (Join-Path $binary 'README.md')
 Copy-Item (Join-Path $repo 'src\EnvManager.Desktop\Assets\logo.png') (Join-Path $binary 'logo.png')
 $binaryReadme=(Get-Content (Join-Path $binary 'README.md') -Raw -Encoding UTF8).Replace('src/EnvManager.Desktop/Assets/logo.png','logo.png')
 [IO.File]::WriteAllText((Join-Path $binary 'README.md'),$binaryReadme,[Text.UTF8Encoding]::new($false))
-foreach($name in @('Directory.Build.props','global.json','EnvManager.slnx','RELEASE-NOTES.md','THIRD-PARTY-NOTICES.md')){Copy-Item (Join-Path $repo $name) (Join-Path $source $name)}
-foreach($name in @('RELEASE-NOTES.md','THIRD-PARTY-NOTICES.md')){Copy-Item (Join-Path $repo $name) (Join-Path $binary $name)}
+foreach($name in @('Directory.Build.props','global.json','EnvManager.slnx','RELEASE-NOTES.md','THIRD-PARTY-NOTICES.md','LICENSE','NOTICE.md')){Copy-Item (Join-Path $repo $name) (Join-Path $source $name)}
+foreach($name in @('RELEASE-NOTES.md','THIRD-PARTY-NOTICES.md','LICENSE','NOTICE.md')){Copy-Item (Join-Path $repo $name) (Join-Path $binary $name)}
 foreach($folder in @('src','tests')){
     Get-ChildItem -LiteralPath (Join-Path $repo $folder) -Recurse -File | Where-Object {$_.FullName -notmatch '\\(bin|obj)\\' -and ($_.Extension -in @('.cs','.csproj','.xaml','.ico','.png') -or $_.Name -eq 'packages.lock.json')} | ForEach-Object {
         $relative=$_.FullName.Substring($repo.Length+1);$target=Join-Path $source $relative
@@ -44,10 +45,10 @@ function Sha256([string]$Path){
     try{return ([BitConverter]::ToString($hash.ComputeHash($stream))).Replace('-','').ToLowerInvariant()}finally{$hash.Dispose();$stream.Dispose()}
 }
 # The archive is an allowlist export; private workspace files never enter the source tree.
-foreach($item in @(@{Path=$binary;Name="YueYangEnv-$version-windows-x64"},@{Path=$source;Name="YueYangEnv-$version-source"})){
+foreach($item in @(@{Path=$binary;Name="YueYangEnv-$packageVersion-windows-x64"},@{Path=$source;Name="YueYangEnv-$packageVersion-source"})){
     $zip=Join-Path $OutputDirectory ($item.Name+'.zip')
     Compress-Archive -Path (Join-Path $item.Path '*') -DestinationPath $zip -CompressionLevel Optimal
     Get-ChildItem $item.Path -Recurse -File -Force | ForEach-Object {[pscustomobject]@{path=$_.FullName.Substring($item.Path.Length+1);bytes=$_.Length;sha256=(Sha256 $_.FullName)}} | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $OutputDirectory ($item.Name+'-manifest.json')) -Encoding UTF8
 }
-Get-ChildItem $OutputDirectory -Filter '*.zip' | ForEach-Object {((Sha256 $_.FullName)+'  '+$_.Name)} | Set-Content (Join-Path $OutputDirectory 'SHA256SUMS.txt') -Encoding ASCII
+Get-ChildItem $OutputDirectory -Filter '*.zip' | ForEach-Object {((Sha256 $_.FullName)+'  '+$_.Name)} | Set-Content (Join-Path $OutputDirectory 'SHA256SUMS-agpl3.txt') -Encoding ASCII
 Write-Output $OutputDirectory

@@ -1,10 +1,11 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace EnvManager.Core;
 public sealed class Projects(Store store,Runner runner)
 {
-    // QQ 3562706425，仅限学习研究使用。
+    // QQ 3562706425。
     public async Task<object> Resolve(string project,CancellationToken ct=default)
     {
         project=Path.GetFullPath(project);if(!Directory.Exists(project))throw new DirectoryNotFoundException(project);
@@ -77,7 +78,7 @@ public sealed class Projects(Store store,Runner runner)
         var originalInstructions=instructions;
         const string marker="<!-- envmanager -->";
         if(!instructions.Contains(marker))instructions+="\n\n"+marker+"\n开发前读取 yueyang-env（洋创AI环境）技能及 .dev-env.local.json；使用 .dev-env.ps1 运行命令。先查询现有共享环境，缺少且不兼容时才创建新版本。不要直接覆盖共享环境。\n";
-        const string watermark = "QQ 3562706425，仅限学习研究使用。";
+        const string watermark = "QQ 3562706425。";
         const string skillName = "code-watermark";
         const string previousSkillName = "yueyang-code-watermark";
         const string watermarkMarker = "<!-- " + skillName + " -->";
