@@ -1,11 +1,22 @@
-﻿**/bin/
+**/bin/
 **/obj/
 artifacts/
+.vs/
+.dev-env.local.json
+.dev-env.ps1
 app/
 data/
 reports/
 logs/
-.vs/
-.dev-env.local.json
-.dev-env.ps1
+EnvManager.lnk
+/历史记录/
+downloads/
+.workbuddy/
 *.lnk
+
+# 本机技能目录与项目记忆（不进公开仓库）
+skills/
+.project-memory/
+tests/project-memory/
+__pycache__/
+*.pyc

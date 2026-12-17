@@ -37,15 +37,35 @@ var r=new Resource{Id=Resource.Key(env),Kind="tool",Name="fixture",Path=env,Exec
 var preview=await engine.Execute(new(){Action="bind",Project=project,Id=r.Id});Check(preview.Ok&&!File.Exists(Path.Combine(project,".dev-env.local.json")),"绑定预览不写项目文件");
 var agentsFile=Path.Combine(project,"AGENTS.md");var existingInstructions="# 项目自定义约定\n保留这段说明。\n<!-- envmanager -->\n已存在的环境说明。\n";File.WriteAllText(agentsFile,existingInstructions);
 var bind=await engine.Execute(new(){Action="bind",Project=project,Id=r.Id,Apply=true});Check(bind.Ok&&File.Exists(Path.Combine(project,".dev-env.local.json")),"中文路径项目绑定与本地配置");
+var boundInstructions = File.ReadAllText(agentsFile);
+var skillPath = Path.Combine(engine.Store.Paths.Home,"skills","code-watermark","SKILL.md");
+Check(boundInstructions.StartsWith(existingInstructions) && boundInstructions.Contains(skillPath) &&
+      !boundInstructions.Contains("QQ 3562706425"), "绑定保留手写规则并引用署名技能，避免把指令中的示例误计为已有署名");
+
+var templateDir = Path.Combine(root, "新绑定");
+Directory.CreateDirectory(templateDir);
+var templateBinding = new Binding(templateDir, new(){{"fixture",r.Id}}, DateTimeOffset.UtcNow);
+engine.Projects.WriteBinding(templateBinding);
+var templateInstructions = Path.Combine(templateDir, "AGENTS.md");
+var generated = File.ReadAllText(templateInstructions);
+engine.Projects.WriteBinding(templateBinding);
+Check(generated.StartsWith("<!-- envmanager -->") && generated.Contains(".dev-env.ps1") &&
+      generated.Contains("yueyang-env") && generated.Contains(skillPath) &&
+      generated == File.ReadAllText(templateInstructions), "新项目的运行与署名入口可重复生成");
+var custom = "<!-- envmanager -->\n自定义环境\n<!-- code-watermark -->\n按本项目许可复用纯署名。\n<!-- /code-watermark -->\n";
+File.WriteAllText(templateInstructions, custom);
+engine.Projects.WriteBinding(templateBinding);
+Check(File.ReadAllText(templateInstructions) == custom, "重新绑定不覆盖项目许可与既有署名约定");
+
 const string watermark = "QQ 3562706425。";
-var boundInstructions=File.ReadAllText(agentsFile);Check(boundInstructions.StartsWith(existingInstructions)&&boundInstructions.Contains(Path.Combine(engine.Store.Paths.Home,"skills","code-watermark","SKILL.md"))&&boundInstructions.Contains("原文："+watermark+"\n"),"已带环境规则的项目绑定时补充水印原文并保留自定义说明");
 const string oldWatermark = "旧版水印。";
 var customFooter = "\n已有完整水印不重复添加。原文：" + oldWatermark + "\n";
-File.WriteAllText(agentsFile, boundInstructions.Replace("code-watermark", "yueyang-code-watermark").Replace(watermark, oldWatermark) + customFooter);
-boundInstructions += customFooter;
+var legacyBlock = $"<!-- code-watermark -->\n按 `{skillPath}` 执行。已有完整水印不重复添加。原文：{watermark}\n<!-- /code-watermark -->\n";
+File.WriteAllText(agentsFile, existingInstructions + legacyBlock.Replace("code-watermark", "yueyang-code-watermark").Replace(watermark, oldWatermark) + customFooter);
+var expectedInstructions = existingInstructions + legacyBlock + customFooter;
 var migrated = await engine.Execute(new(){Action="bind",Project=project,Id=r.Id,Apply=true});
-Check(migrated.Ok && File.ReadAllText(agentsFile) == boundInstructions, "再次绑定会更新托管规则中的技能入口和水印原文");
-var rebound=await engine.Execute(new(){Action="bind",Project=project,Id=r.Id,Apply=true});Check(rebound.Ok&&File.ReadAllText(agentsFile)==boundInstructions,"重复绑定不会重复写入或改动已有项目规则");
+Check(migrated.Ok && File.ReadAllText(agentsFile) == expectedInstructions, "兼容旧规则，只更新托管段的技能入口和水印原文");
+var rebound=await engine.Execute(new(){Action="bind",Project=project,Id=r.Id,Apply=true});Check(rebound.Ok&&File.ReadAllText(agentsFile)==expectedInstructions,"重复绑定不会重复写入或改动已有项目规则");
 var remove=await engine.Execute(new(){Action="remove",Id=r.Id,Apply=true});Check(!remove.Ok&&File.Exists(Path.Combine(env,"kept.txt")),"被项目引用的环境不能删除");
 Check(Files.Redact("password=abc Bearer abc.xyz https://user:pass@host/path")=="password=*** Bearer *** https://***@host/path","日志凭据脱敏");
 Check(Files.Redact("tiktoken==0.12.0\ntokenizers==0.22.2")=="tiktoken==0.12.0\ntokenizers==0.22.2"&&Files.Redact("{\"token\":\"secret-value\"}")=="{\"token\":\"***\"}","脱敏保护 JSON 凭据且不损坏依赖版本");

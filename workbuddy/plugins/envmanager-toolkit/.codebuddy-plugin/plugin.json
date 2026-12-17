@@ -1,0 +1,23 @@
+{
+  "name": "yueyang-env",
+  "version": "1.2.1",
+  "description": "洋创AI环境（YueYangEnv）共享开发环境，按本机登记和实际连接选择 Blender 与 Unity 工作流。",
+  "author": {
+    "name": "ROG"
+  },
+  "keywords": [
+    "environment",
+    "envctl",
+    "python",
+    "node",
+    "blender",
+    "unity"
+  ],
+  "skills": "./skills",
+  "displayName": "洋创AI环境 · YueYangEnv",
+  "interface": {
+    "brandColor": "#147D64",
+    "displayName": "洋创AI环境 · YueYangEnv",
+    "shortDescription": "本机 AI 环境、版本与项目绑定管理"
+  }
+}

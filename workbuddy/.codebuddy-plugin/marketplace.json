@@ -1,0 +1,20 @@
+{
+  "name": "envmanager-local",
+  "description": "本机 EnvManager 工具链插件市场（环境路由 / Blender / Unity）。源码在 E:\\WorkAI10\\envManager\\workbuddy。",
+  "owner": {
+    "name": "ROG"
+  },
+  "metadata": {
+    "version": "1.2.1",
+    "phase": "local"
+  },
+  "plugins": [
+    {
+      "name": "yueyang-env",
+      "description": "洋创AI环境、Blender 与 Unity 的本机工作流。",
+      "source": "./plugins/yueyang-env",
+      "category": "tools",
+      "version": "1.2.1"
+    }
+  ]
+}
